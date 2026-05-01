@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kronik — Espace Gérant</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --blue: #1B4FD8;
+    --blue-dark: #1340B8;
+    --blue-light: #EEF3FF;
+    --accent: #F59E0B;
+    --accent-light: #FEF3C7;
+    --dark: #0D1525;
+    --gray: #64748B;
+    --gray-light: #F1F5F9;
+    --white: #FFFFFF;
+    --border: #E2E8F0;
+    --success: #22C55E;
+    --success-light: #DCFCE7;
+    --warning: #F59E0B;
+    --warning-light: #FEF9C3;
+    --danger: #EF4444;
+    --danger-light: #FEE2E2;
+    --radius: 12px;
+    --radius-lg: 20px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--gray-light); color: var(--dark); min-height: 100vh; display: flex; }
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px; min-height: 100vh;
+    background: var(--dark);
+    display: flex; flex-direction: column;
+    position: fixed; left: 0; top: 0; bottom: 0;
+    z-index: 100;
+    transition: transform .3s;
+  }
+  .sidebar-logo {
+    padding: 24px 20px;
+    font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800;
+    color: var(--white); border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-logo span { color: var(--accent); }
+  .sidebar-company {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .company-name { font-size: 13px; font-weight: 600; color: var(--white); }
+  .company-plan {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+    background: rgba(245,158,11,0.2); color: var(--accent);
+    display: inline-block; margin-top: 4px;
+  }
+  .sidebar-nav { flex: 1; padding: 16px 12px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px; border-radius: 10px;
+    color: rgba(255,255,255,0.5); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: .2s; margin-bottom: 4px;
+    border: none; background: none; width: 100%; text-align: left;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: var(--white); }
+  .nav-item.active { background: var(--blue); color: var(--white); }
+  .nav-item svg { flex-shrink: 0; }
+  .sidebar-bottom {
+    padding: 16px 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-user {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+  }
+  .sidebar-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--blue); color: var(--white);
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .sidebar-name { font-size: 13px; font-weight: 600; color: var(--white); }
+  .sidebar-role { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .btn-logout-side {
+    width: 100%; padding: 9px; border-radius: 8px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.5); font-size: 13px; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: .2s;
+  }
+  .btn-logout-side:hover { background: rgba(255,255,255,0.1); color: var(--white); }
+
+  /* MAIN */
+  .main { margin-left: 240px; flex: 1; min-height: 100vh; }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--white); border-bottom: 1px solid var(--border);
+    padding: 0 28px; height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-title { font-size: 18px; font-weight: 800; color: var(--dark); }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .topbar-date { font-size: 13px; color: var(--gray); }
+
+  .btn-export {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--blue); color: var(--white);
+    padding: 9px 18px; border-radius: 9px; border: none;
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: .2s;
+    box-shadow: 0 3px 12px rgba(27,79,216,0.3);
+  }
+  .btn-export:hover { background: var(--blue-dark); transform: translateY(-1px); }
+
+  /* CONTENT */
+  .content { padding: 28px; }
+
+  /* STATS */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px; margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--white); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); padding: 22px;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(13,21,37,0.07); }
+  .stat-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+  .stat-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--blue-light); display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .stat-trend { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+  .trend-up { background: var(--success-light); color: #16A34A; }
+  .trend-warn { background: var(--warning-light); color: #92400E; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800; color: var(--dark); }
+  .stat-label { font-size: 13px; color: var(--gray); margin-top: 4px; font-weight: 300; }
+
+  /* GRILLE 2 COL */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+  /* CARD */
+  .card {
+    background: var(--white); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); overflow: hidden;
+  }
+  .card-head {
+    padding: 18px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-head h3 { font-size: 15px; font-weight: 700; color: var(--dark); }
+  .card-head a { font-size: 13px; color: var(--blue); text-decoration: none; font-weight: 500; }
+  .card-body { padding: 8px 20px 16px; }
+
+  /* TABLE EMPLOYÉS */
+  .emp-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .emp-row:last-child { border-bottom: none; }
+  .emp-left { display: flex; align-items: center; gap: 12px; }
+  .emp-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--blue-light); color: var(--blue);
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .emp-name { font-size: 14px; font-weight: 600; color: var(--dark); }
+  .emp-role { font-size: 12px; color: var(--gray); margin-top: 1px; }
+  .emp-right { display: flex; align-items: center; gap: 10px; }
+  .emp-hours { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--dark); }
+  .badge-sm {
+    font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+  }
+  .badge-ok { background: var(--success-light); color: #16A34A; }
+  .badge-wait { background: var(--warning-light); color: #92400E; }
+
+  /* CHANTIERS */
+  .chantier-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .chantier-row:last-child { border-bottom: none; }
+  .chantier-name { font-size: 14px; font-weight: 600; color: var(--dark); }
+  .chantier-meta { font-size: 12px; color: var(--gray); margin-top: 2px; }
+  .chantier-hours { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--blue); }
+
+  /* ACTIVITE RECENTE */
+  .activity-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-dot {
+    width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0;
+  }
+  .dot-blue { background: var(--blue); }
+  .dot-green { background: var(--success); }
+  .dot-orange { background: var(--warning); }
+  .activity-text { font-size: 13px; color: var(--dark); line-height: 1.5; }
+  .activity-text strong { font-weight: 600; }
+  .activity-time { font-size: 11px; color: var(--gray); margin-top: 2px; }
+
+  /* MODAL EXPORT */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(13,21,37,0.5); z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white); border-radius: var(--radius-lg);
+    padding: 32px; max-width: 440px; width: 90%;
+    animation: popIn .3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal h3 { font-size: 20px; font-weight: 800; color: var(--dark); margin-bottom: 6px; }
+  .modal p { font-size: 14px; color: var(--gray); margin-bottom: 24px; font-weight: 300; }
+  .export-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .export-opt {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px; border-radius: 10px;
+    border: 1.5px solid var(--border); cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .export-opt:hover { border-color: var(--blue); background: var(--blue-light); }
+  .export-opt-icon { font-size: 24px; }
+  .export-opt-title { font-size: 14px; font-weight: 600; color: var(--dark); }
+  .export-opt-desc { font-size: 12px; color: var(--gray); margin-top: 2px; }
+  .modal-btns { display: flex; gap: 10px; }
+  .btn-cancel {
+    flex: 1; padding: 12px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: transparent;
+    color: var(--gray); font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: .2s;
+  }
+  .btn-cancel:hover { border-color: var(--blue); color: var(--blue); }
+  .btn-dl {
+    flex: 2; padding: 12px; border-radius: 10px; border: none;
+    background: var(--blue); color: var(--white);
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: .2s;
+  }
+  .btn-dl:hover { background: var(--blue-dark); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--success); color: var(--white);
+    padding: 12px 24px; border-radius: 12px;
+    font-size: 14px; font-weight: 500;
+    box-shadow: 0 8px 30px rgba(13,21,37,0.2);
+    transition: transform .3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 300;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* HAMBURGER MOBILE */
+  .hamburger-btn {
+    display: none; background: none; border: none;
+    cursor: pointer; padding: 8px; color: var(--dark);
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger-btn { display: block; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">Kron<span>ik</span></div>
+  <div class="sidebar-company">
+    <div class="company-name">BTP Dubois &amp; Fils</div>
+    <span class="company-plan">Plan Pro</span>
+  </div>
+  <nav class="sidebar-nav">
+    <button class="nav-item active" onclick="switchPage('dashboard', this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Tableau de bord
+    </button>
+    <button class="nav-item" onclick="switchPage('equipe', this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Mon équipe
+    </button>
+    <button class="nav-item" onclick="switchPage('fiches', this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Toutes les fiches
+    </button>
+    <button class="nav-item" onclick="openExport()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Exporter la paie
+    </button>
+    <button class="nav-item" onclick="switchPage('parametres', this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Paramètres
+    </button>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">PD</div>
+      <div>
+        <div class="sidebar-name">Paul Dubois</div>
+        <div class="sidebar-role">Gérant</div>
+      </div>
+    </div>
+    <button class="btn-logout-side" onclick="window.location.href='kronik-login.html'">→ Déconnexion</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="hamburger-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span class="topbar-title" id="pageTitle">Tableau de bord</span>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-date" id="topDate"></span>
+      <button class="btn-export" onclick="openExport()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exporter
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTENU -->
+  <div class="content" id="pageContent">
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon">⏱️</div>
+          <span class="stat-trend trend-up">+12%</span>
+        </div>
+        <div class="stat-value">346h</div>
+        <div class="stat-label">Heures cette semaine</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon">👷</div>
+          <span class="stat-trend trend-up">+2</span>
+        </div>
+        <div class="stat-value">12</div>
+        <div class="stat-label">Employés actifs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon">✅</div>
+          <span class="stat-trend trend-up">92%</span>
+        </div>
+        <div class="stat-value">24</div>
+        <div class="stat-label">Fiches validées</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon">⏳</div>
+          <span class="stat-trend trend-warn">3</span>
+        </div>
+        <div class="stat-value">3</div>
+        <div class="stat-label">En attente</div>
+      </div>
+    </div>
+
+    <!-- GRILLE 2 COL -->
+    <div class="grid-2">
+
+      <!-- EMPLOYÉS -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Mon équipe cette semaine</h3>
+          <a href="#">Voir tout →</a>
+        </div>
+        <div class="card-body">
+          <div class="emp-row">
+            <div class="emp-left">
+              <div class="emp-avatar">MD</div>
+              <div>
+                <div class="emp-name">Marc Dubois</div>
+                <div class="emp-role">Ouvrier · Lyon Centre</div>
+              </div>
+            </div>
+            <div class="emp-right">
+              <div class="emp-hours">42h</div>
+              <span class="badge-sm badge-ok">Validé</span>
+            </div>
+          </div>
+          <div class="emp-row">
+            <div class="emp-left">
+              <div class="emp-avatar">TL</div>
+              <div>
+                <div class="emp-name">Thomas Leroy</div>
+                <div class="emp-role">Ouvrier · Villeurbanne</div>
+              </div>
+            </div>
+            <div class="emp-right">
+              <div class="emp-hours">38h</div>
+              <span class="badge-sm badge-wait">En attente</span>
+            </div>
+          </div>
+          <div class="emp-row">
+            <div class="emp-left">
+              <div class="emp-avatar">SB</div>
+              <div>
+                <div class="emp-name">Sophie Bernard</div>
+                <div class="emp-role">Ouvrière · Carrefour</div>
+              </div>
+            </div>
+            <div class="emp-right">
+              <div class="emp-hours">35h</div>
+              <span class="badge-sm badge-ok">Validé</span>
+            </div>
+          </div>
+          <div class="emp-row">
+            <div class="emp-left">
+              <div class="emp-avatar">KL</div>
+              <div>
+                <div class="emp-name">Karim Lemaire</div>
+                <div class="emp-role">Responsable · Grenoble</div>
+              </div>
+            </div>
+            <div class="emp-right">
+              <div class="emp-hours">40h</div>
+              <span class="badge-sm badge-ok">Validé</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHANTIERS -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Heures par chantier</h3>
+          <a href="#">Détails →</a>
+        </div>
+        <div class="card-body">
+          <div class="chantier-row">
+            <div>
+              <div class="chantier-name">Chantier Lyon Centre</div>
+              <div class="chantier-meta">4 ouvriers · 5 jours</div>
+            </div>
+            <div class="chantier-hours">148h</div>
+          </div>
+          <div class="chantier-row">
+            <div>
+              <div class="chantier-name">Chantier Grenoble</div>
+              <div class="chantier-meta">3 ouvriers · 5 jours</div>
+            </div>
+            <div class="chantier-hours">112h</div>
+          </div>
+          <div class="chantier-row">
+            <div>
+              <div class="chantier-name">Chantier Villeurbanne</div>
+              <div class="chantier-meta">2 ouvriers · 3 jours</div>
+            </div>
+            <div class="chantier-hours">54h</div>
+          </div>
+          <div class="chantier-row">
+            <div>
+              <div class="chantier-name">Site Carrefour Part-Dieu</div>
+              <div class="chantier-meta">2 agents · 5 jours</div>
+            </div>
+            <div class="chantier-hours">70h</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITÉ RÉCENTE -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Activité récente</h3>
+      </div>
+      <div class="card-body">
+        <div class="activity-item">
+          <div class="activity-dot dot-blue"></div>
+          <div>
+            <div class="activity-text"><strong>Marc Dubois</strong> a soumis sa fiche d'heures — Chantier Lyon Centre · 8h00</div>
+            <div class="activity-time">Il y a 12 minutes</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot dot-green"></div>
+          <div>
+            <div class="activity-text">Fiche de <strong>Pierre Durand</strong> validée par Karim Lemaire</div>
+            <div class="activity-time">Il y a 1 heure</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot dot-blue"></div>
+          <div>
+            <div class="activity-text"><strong>Thomas Leroy</strong> a soumis sa fiche d'heures — Chantier Villeurbanne · 9h30</div>
+            <div class="activity-time">Il y a 2 heures</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot dot-green"></div>
+          <div>
+            <div class="activity-text">Fiche de <strong>Sophie Bernard</strong> validée par Karim Lemaire</div>
+            <div class="activity-time">Il y a 3 heures</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot dot-orange"></div>
+          <div>
+            <div class="activity-text"><strong>Antoine Lopez</strong> ajouté à l'équipe — accès envoyé par SMS</div>
+            <div class="activity-time">Hier à 16h32</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL EXPORT -->
+<div class="modal-overlay" id="exportModal">
+  <div class="modal">
+    <h3>Exporter pour la paie</h3>
+    <p>Choisissez le format d'export pour envoyer à votre comptable.</p>
+    <div class="export-options">
+      <div class="export-opt" onclick="selectExport(this)">
+        <div class="export-opt-icon">📊</div>
+        <div>
+          <div class="export-opt-title">Excel (.xlsx)</div>
+          <div class="export-opt-desc">Idéal pour votre comptable ou logiciel de paie</div>
+        </div>
+      </div>
+      <div class="export-opt" onclick="selectExport(this)">
+        <div class="export-opt-icon">📄</div>
+        <div>
+          <div class="export-opt-title">CSV (.csv)</div>
+          <div class="export-opt-desc">Compatible avec tous les logiciels</div>
+        </div>
+      </div>
+      <div class="export-opt" onclick="selectExport(this)">
+        <div class="export-opt-icon">📋</div>
+        <div>
+          <div class="export-opt-title">PDF récapitulatif</div>
+          <div class="export-opt-desc">Pour archiver ou imprimer</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeExport()">Annuler</button>
+      <button class="btn-dl" onclick="doExport()">
+        Télécharger →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">📥 Export téléchargé avec succès !</div>
+
+<script>
+  // Date
+  const now = new Date();
+  document.getElementById('topDate').textContent = now.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  // Navigation
+  function switchPage(page, btn) {
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const titles = { dashboard:'Tableau de bord', equipe:'Mon équipe', fiches:'Toutes les fiches', parametres:'Paramètres' };
+    document.getElementById('pageTitle').textContent = titles[page] || page;
+  }
+
+  // Export
+  function openExport() {
+    document.getElementById('exportModal').classList.add('open');
+  }
+  function closeExport() {
+    document.getElementById('exportModal').classList.remove('open');
+  }
+  function selectExport(el) {
+    document.querySelectorAll('.export-opt').forEach(o => o.style.borderColor = '');
+    el.style.borderColor = 'var(--blue)';
+    el.style.background = 'var(--blue-light)';
+  }
+  function doExport() {
+    closeExport();
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  // Fermer modal en cliquant dehors
+  document.getElementById('exportModal').addEventListener('click', function(e) {
+    if (e.target === this) closeExport();
+  });
+</script>
+</body>
+</html>

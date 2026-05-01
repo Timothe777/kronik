@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kronik — Espace Responsable</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --blue: #1B4FD8;
+    --blue-dark: #1340B8;
+    --blue-light: #EEF3FF;
+    --accent: #F59E0B;
+    --accent-light: #FEF3C7;
+    --dark: #0D1525;
+    --gray: #64748B;
+    --gray-light: #F1F5F9;
+    --white: #FFFFFF;
+    --border: #E2E8F0;
+    --success: #22C55E;
+    --success-light: #DCFCE7;
+    --warning: #F59E0B;
+    --warning-light: #FEF9C3;
+    --danger: #EF4444;
+    --danger-light: #FEE2E2;
+    --radius: 12px;
+    --radius-lg: 20px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--gray-light); color: var(--dark); min-height: 100vh; }
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+  /* NAV */
+  nav {
+    background: var(--white); border-bottom: 1px solid var(--border);
+    padding: 0 24px; height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-logo { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--blue); }
+  .nav-logo span { color: var(--accent); }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--warning); color: var(--white);
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-info { display: flex; flex-direction: column; }
+  .nav-name { font-size: 14px; font-weight: 600; color: var(--dark); }
+  .nav-role {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+    background: var(--warning-light); color: #92400E; display: inline-block;
+  }
+  .btn-logout {
+    background: none; border: 1px solid var(--border);
+    color: var(--gray); font-size: 13px; font-family: 'DM Sans', sans-serif;
+    padding: 6px 14px; border-radius: 8px; cursor: pointer; transition: .2s;
+  }
+  .btn-logout:hover { border-color: var(--blue); color: var(--blue); }
+
+  /* LAYOUT */
+  .page { max-width: 900px; margin: 0 auto; padding: 28px 20px 40px; }
+
+  /* STATS */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px; margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--white); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); padding: 20px;
+    display: flex; flex-direction: column; gap: 6px;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(13,21,37,0.07); }
+  .stat-icon { font-size: 22px; margin-bottom: 4px; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--dark); }
+  .stat-label { font-size: 13px; color: var(--gray); font-weight: 300; }
+  .stat-card.highlight { background: var(--blue); border-color: var(--blue); }
+  .stat-card.highlight .stat-value,
+  .stat-card.highlight .stat-label { color: var(--white); }
+  .stat-card.highlight .stat-label { color: rgba(255,255,255,0.65); }
+
+  /* SECTION TITRE */
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+  }
+  .section-head h2 { font-size: 18px; font-weight: 800; color: var(--dark); }
+  .section-head p { font-size: 13px; color: var(--gray); margin-top: 2px; font-weight: 300; }
+
+  /* FILTRES */
+  .filters {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 7px 16px; border-radius: 20px; border: 1.5px solid var(--border);
+    background: var(--white); color: var(--gray);
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: .2s;
+  }
+  .filter-btn.active { background: var(--blue); border-color: var(--blue); color: var(--white); }
+  .filter-btn:hover:not(.active) { border-color: var(--blue); color: var(--blue); }
+
+  /* FICHES */
+  .fiches-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .fiche-card {
+    background: var(--white); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); overflow: hidden;
+    transition: box-shadow .2s;
+  }
+  .fiche-card:hover { box-shadow: 0 4px 16px rgba(13,21,37,0.06); }
+  .fiche-card.pending { border-left: 4px solid var(--warning); }
+  .fiche-card.validated { border-left: 4px solid var(--success); }
+  .fiche-card.rejected { border-left: 4px solid var(--danger); }
+
+  .fiche-top {
+    padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+
+  .fiche-user { display: flex; align-items: center; gap: 12px; }
+  .fiche-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--blue-light); color: var(--blue);
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .fiche-name { font-size: 15px; font-weight: 700; color: var(--dark); }
+  .fiche-meta { font-size: 12px; color: var(--gray); margin-top: 2px; }
+
+  .fiche-right { display: flex; align-items: center; gap: 14px; }
+  .fiche-hours { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--dark); }
+
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px;
+  }
+  .badge-wait { background: var(--warning-light); color: #92400E; }
+  .badge-ok { background: var(--success-light); color: #15803D; }
+  .badge-ko { background: var(--danger-light); color: #B91C1C; }
+
+  /* DÉTAIL FICHE */
+  .fiche-detail {
+    padding: 0 20px 16px;
+    display: none;
+    border-top: 1px solid var(--border);
+    animation: fadeIn .2s ease;
+  }
+  .fiche-detail.open { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .detail-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px; margin: 16px 0;
+  }
+  .detail-item { }
+  .detail-label { font-size: 11px; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+  .detail-value { font-size: 15px; font-weight: 500; color: var(--dark); }
+
+  .commentaire-box {
+    background: var(--gray-light); border-radius: 8px;
+    padding: 12px 14px; margin-bottom: 16px;
+    font-size: 14px; color: var(--gray); font-style: italic;
+  }
+
+  /* ACTIONS */
+  .fiche-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .btn-validate {
+    flex: 1; min-width: 120px;
+    padding: 11px 20px; border-radius: 10px; border: none;
+    background: var(--success); color: var(--white);
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: .2s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-validate:hover { background: #16A34A; transform: translateY(-1px); }
+
+  .btn-reject {
+    flex: 1; min-width: 120px;
+    padding: 11px 20px; border-radius: 10px;
+    background: transparent; color: var(--danger);
+    border: 1.5px solid var(--danger);
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: .2s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-reject:hover { background: var(--danger-light); }
+
+  .btn-toggle {
+    background: none; border: none; cursor: pointer;
+    color: var(--blue); font-size: 13px; font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    display: flex; align-items: center; gap: 4px;
+    padding: 4px 0; transition: color .2s;
+  }
+  .btn-toggle:hover { color: var(--blue-dark); }
+
+  /* NOTIFICATION TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--dark); color: var(--white);
+    padding: 12px 24px; border-radius: 12px;
+    font-size: 14px; font-weight: 500;
+    box-shadow: 0 8px 30px rgba(13,21,37,0.2);
+    transition: transform .3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 200; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--success); }
+  .toast.danger { background: var(--danger); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 48px 20px;
+    background: var(--white); border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state h3 { font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
+  .empty-state p { font-size: 14px; color: var(--gray); font-weight: 300; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Kron<span>ik</span></div>
+  <div class="nav-right">
+    <div class="nav-avatar">KL</div>
+    <div class="nav-info">
+      <div class="nav-name">Karim Lemaire</div>
+      <div class="nav-role">Responsable</div>
+    </div>
+    <button class="btn-logout" onclick="window.location.href='kronik-login.html'">Déconnexion</button>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card highlight">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-value" id="countPending">3</div>
+      <div class="stat-label">En attente de validation</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-value">8</div>
+      <div class="stat-label">Validées cette semaine</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">👷</div>
+      <div class="stat-value">6</div>
+      <div class="stat-label">Ouvriers dans mon équipe</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⏱️</div>
+      <div class="stat-value">247h</div>
+      <div class="stat-label">Total heures cette semaine</div>
+    </div>
+  </div>
+
+  <!-- FICHES EN ATTENTE -->
+  <div class="section-head">
+    <div>
+      <h2>Fiches à valider</h2>
+      <p>Vérifiez et validez les heures de votre équipe</p>
+    </div>
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterFiches('all', this)">Toutes</button>
+      <button class="filter-btn" onclick="filterFiches('pending', this)">En attente</button>
+      <button class="filter-btn" onclick="filterFiches('validated', this)">Validées</button>
+    </div>
+  </div>
+
+  <div class="fiches-list" id="fichesList">
+
+    <!-- FICHE 1 - En attente -->
+    <div class="fiche-card pending" data-status="pending" id="fiche1">
+      <div class="fiche-top">
+        <div class="fiche-user">
+          <div class="fiche-avatar">MD</div>
+          <div>
+            <div class="fiche-name">Marc Dubois</div>
+            <div class="fiche-meta">Aujourd'hui · Chantier Lyon Centre</div>
+          </div>
+        </div>
+        <div class="fiche-right">
+          <div class="fiche-hours">8h00</div>
+          <span class="badge badge-wait">En attente</span>
+          <button class="btn-toggle" onclick="toggleDetail('detail1', this)">
+            Voir ▾
+          </button>
+        </div>
+      </div>
+      <div class="fiche-detail" id="detail1">
+        <div class="detail-grid">
+          <div class="detail-item">
+            <div class="detail-label">Date</div>
+            <div class="detail-value">Mardi 29 avril</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Début</div>
+            <div class="detail-value">07h30</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Fin</div>
+            <div class="detail-value">16h30</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Pause</div>
+            <div class="detail-value">60 min</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Type</div>
+            <div class="detail-value">Journée normale</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Chantier</div>
+            <div class="detail-value">Lyon Centre</div>
+          </div>
+        </div>
+        <div class="commentaire-box">
+          💬 "Livraison de matériaux en retard, reprise à 9h effectivement."
+        </div>
+        <div class="fiche-actions">
+          <button class="btn-validate" onclick="validateFiche('fiche1', 'Marc Dubois')">
+            ✓ Valider la fiche
+          </button>
+          <button class="btn-reject" onclick="rejectFiche('fiche1', 'Marc Dubois')">
+            ✕ Refuser
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FICHE 2 - En attente -->
+    <div class="fiche-card pending" data-status="pending" id="fiche2">
+      <div class="fiche-top">
+        <div class="fiche-user">
+          <div class="fiche-avatar">TL</div>
+          <div>
+            <div class="fiche-name">Thomas Leroy</div>
+            <div class="fiche-meta">Aujourd'hui · Chantier Villeurbanne</div>
+          </div>
+        </div>
+        <div class="fiche-right">
+          <div class="fiche-hours">9h30</div>
+          <span class="badge badge-wait">En attente</span>
+          <button class="btn-toggle" onclick="toggleDetail('detail2', this)">Voir ▾</button>
+        </div>
+      </div>
+      <div class="fiche-detail" id="detail2">
+        <div class="detail-grid">
+          <div class="detail-item"><div class="detail-label">Date</div><div class="detail-value">Mardi 29 avril</div></div>
+          <div class="detail-item"><div class="detail-label">Début</div><div class="detail-value">06h00</div></div>
+          <div class="detail-item"><div class="detail-label">Fin</div><div class="detail-value">16h30</div></div>
+          <div class="detail-item"><div class="detail-label">Pause</div><div class="detail-value">60 min</div></div>
+          <div class="detail-item"><div class="detail-label">Type</div><div class="detail-value">Heures supplémentaires</div></div>
+          <div class="detail-item"><div class="detail-label">Chantier</div><div class="detail-value">Villeurbanne</div></div>
+        </div>
+        <div class="commentaire-box">💬 "Démarrage anticipé à la demande du chef de chantier."</div>
+        <div class="fiche-actions">
+          <button class="btn-validate" onclick="validateFiche('fiche2', 'Thomas Leroy')">✓ Valider la fiche</button>
+          <button class="btn-reject" onclick="rejectFiche('fiche2', 'Thomas Leroy')">✕ Refuser</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FICHE 3 - En attente -->
+    <div class="fiche-card pending" data-status="pending" id="fiche3">
+      <div class="fiche-top">
+        <div class="fiche-user">
+          <div class="fiche-avatar">SB</div>
+          <div>
+            <div class="fiche-name">Sophie Bernard</div>
+            <div class="fiche-meta">Hier · Site Client Carrefour</div>
+          </div>
+        </div>
+        <div class="fiche-right">
+          <div class="fiche-hours">7h00</div>
+          <span class="badge badge-wait">En attente</span>
+          <button class="btn-toggle" onclick="toggleDetail('detail3', this)">Voir ▾</button>
+        </div>
+      </div>
+      <div class="fiche-detail" id="detail3">
+        <div class="detail-grid">
+          <div class="detail-item"><div class="detail-label">Date</div><div class="detail-value">Lundi 28 avril</div></div>
+          <div class="detail-item"><div class="detail-label">Début</div><div class="detail-value">08h00</div></div>
+          <div class="detail-item"><div class="detail-label">Fin</div><div class="detail-value">16h00</div></div>
+          <div class="detail-item"><div class="detail-label">Pause</div><div class="detail-value">60 min</div></div>
+          <div class="detail-item"><div class="detail-label">Type</div><div class="detail-value">Journée normale</div></div>
+          <div class="detail-item"><div class="detail-label">Site</div><div class="detail-value">Carrefour Part-Dieu</div></div>
+        </div>
+        <div class="fiche-actions">
+          <button class="btn-validate" onclick="validateFiche('fiche3', 'Sophie Bernard')">✓ Valider la fiche</button>
+          <button class="btn-reject" onclick="rejectFiche('fiche3', 'Sophie Bernard')">✕ Refuser</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FICHE 4 - Déjà validée -->
+    <div class="fiche-card validated" data-status="validated" id="fiche4">
+      <div class="fiche-top">
+        <div class="fiche-user">
+          <div class="fiche-avatar">PD</div>
+          <div>
+            <div class="fiche-name">Pierre Durand</div>
+            <div class="fiche-meta">Lundi 28 avril · Chantier Grenoble</div>
+          </div>
+        </div>
+        <div class="fiche-right">
+          <div class="fiche-hours">8h00</div>
+          <span class="badge badge-ok">Validé</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FICHE 5 - Déjà validée -->
+    <div class="fiche-card validated" data-status="validated" id="fiche5">
+      <div class="fiche-top">
+        <div class="fiche-user">
+          <div class="fiche-avatar">AL</div>
+          <div>
+            <div class="fiche-name">Antoine Lopez</div>
+            <div class="fiche-meta">Lundi 28 avril · Chantier Lyon Centre</div>
+          </div>
+        </div>
+        <div class="fiche-right">
+          <div class="fiche-hours">9h00</div>
+          <span class="badge badge-ok">Validé</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  function toggleDetail(id, btn) {
+    const detail = document.getElementById(id);
+    const isOpen = detail.classList.contains('open');
+    document.querySelectorAll('.fiche-detail').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('.btn-toggle').forEach(b => b.textContent.includes('▴') && (b.textContent = b.textContent.replace('▴','▾')));
+    if (!isOpen) {
+      detail.classList.add('open');
+      btn.innerHTML = btn.innerHTML.replace('▾','▴');
+    }
+  }
+
+  function showToast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function validateFiche(id, name) {
+    const card = document.getElementById(id);
+    card.classList.remove('pending');
+    card.classList.add('validated');
+    card.querySelector('.badge').className = 'badge badge-ok';
+    card.querySelector('.badge').textContent = 'Validé';
+    const detail = card.querySelector('.fiche-detail');
+    if (detail) { detail.classList.remove('open'); detail.innerHTML = ''; }
+    const toggle = card.querySelector('.btn-toggle');
+    if (toggle) toggle.remove();
+    updatePendingCount();
+    showToast(`✓ Fiche de ${name} validée !`, 'success');
+  }
+
+  function rejectFiche(id, name) {
+    const card = document.getElementById(id);
+    card.classList.remove('pending');
+    card.classList.add('rejected');
+    card.querySelector('.badge').className = 'badge badge-ko';
+    card.querySelector('.badge').textContent = 'Refusé';
+    const detail = card.querySelector('.fiche-detail');
+    if (detail) { detail.classList.remove('open'); detail.innerHTML = ''; }
+    const toggle = card.querySelector('.btn-toggle');
+    if (toggle) toggle.remove();
+    updatePendingCount();
+    showToast(`✕ Fiche de ${name} refusée.`, 'danger');
+  }
+
+  function updatePendingCount() {
+    const count = document.querySelectorAll('.fiche-card.pending').length;
+    document.getElementById('countPending').textContent = count;
+  }
+
+  function filterFiches(status, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.fiche-card').forEach(card => {
+      if (status === 'all') { card.style.display = ''; return; }
+      card.style.display = card.dataset.status === status ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kronik — Fini les feuilles d'heures papier</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --blue: #1B4FD8;
+    --blue-dark: #1340B8;
+    --blue-light: #EEF3FF;
+    --blue-mid: #3B6FEF;
+    --accent: #F59E0B;
+    --accent-light: #FEF3C7;
+    --dark: #0D1525;
+    --gray: #64748B;
+    --gray-light: #F1F5F9;
+    --white: #FFFFFF;
+    --border: #E2E8F0;
+    --radius: 12px;
+    --radius-lg: 20px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    color: var(--dark);
+    background: var(--white);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, nav .logo { font-family: 'Syne', sans-serif; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%;
+    height: 68px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-size: 22px; font-weight: 800; color: var(--blue);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none; color: var(--gray);
+    font-size: 15px; font-weight: 500;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--blue); }
+
+  .nav-cta {
+    background: var(--blue); color: var(--white) !important;
+    padding: 10px 22px; border-radius: 8px;
+    font-weight: 600 !important; font-size: 14px !important;
+    transition: background .2s, transform .15s !important;
+  }
+  .nav-cta:hover { background: var(--blue-dark) !important; transform: translateY(-1px); }
+
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+  .hamburger span { display: block; width: 24px; height: 2px; background: var(--dark); border-radius: 2px; transition: .3s; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    padding: 120px 5% 80px;
+    display: flex; align-items: center;
+    background: linear-gradient(135deg, #F8FAFF 0%, #EEF3FF 50%, #F0F7FF 100%);
+    position: relative; overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; top: -100px; right: -100px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(27,79,216,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute; bottom: -80px; left: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(245,158,11,0.06) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .hero-inner {
+    max-width: 1200px; margin: 0 auto; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 60px; align-items: center;
+    position: relative; z-index: 1;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--blue-light); color: var(--blue);
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 13px; font-weight: 600;
+    margin-bottom: 24px;
+    border: 1px solid rgba(27,79,216,0.15);
+  }
+  .badge-dot { width: 6px; height: 6px; background: var(--blue); border-radius: 50%; animation: pulse 2s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 4.5vw, 58px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+    color: var(--dark);
+    margin-bottom: 20px;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--blue);
+    position: relative;
+  }
+
+  .hero h1 em::after {
+    content: '';
+    position: absolute; bottom: 2px; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .hero p {
+    font-size: 18px; color: var(--gray);
+    line-height: 1.7; margin-bottom: 36px;
+    font-weight: 300;
+  }
+
+  .hero-btns {
+    display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--blue); color: var(--white);
+    padding: 14px 28px; border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700;
+    text-decoration: none;
+    transition: background .2s, transform .15s, box-shadow .2s;
+    box-shadow: 0 4px 20px rgba(27,79,216,0.3);
+  }
+  .btn-primary:hover { background: var(--blue-dark); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(27,79,216,0.4); }
+
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; color: var(--dark);
+    padding: 14px 24px; border-radius: 10px;
+    font-size: 15px; font-weight: 500;
+    text-decoration: none; border: 1.5px solid var(--border);
+    transition: border-color .2s, background .2s;
+  }
+  .btn-secondary:hover { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
+
+  .hero-note {
+    margin-top: 16px;
+    font-size: 13px; color: var(--gray);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .hero-note svg { color: #22C55E; }
+
+  /* Hero mockup */
+  .hero-visual {
+    position: relative;
+  }
+
+  .mockup-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 20px 60px rgba(13,21,37,0.12), 0 4px 20px rgba(13,21,37,0.06);
+    overflow: hidden;
+    animation: float 4s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .mockup-header {
+    background: var(--blue); padding: 16px 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .mockup-header-dots { display: flex; gap: 6px; }
+  .mockup-header-dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.3); }
+  .mockup-title { color: var(--white); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; margin-left: 4px; }
+
+  .mockup-body { padding: 20px; }
+
+  .mockup-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; border-radius: 8px;
+    margin-bottom: 8px; background: var(--gray-light);
+  }
+
+  .mockup-row:last-child { margin-bottom: 0; }
+
+  .mockup-name { font-weight: 600; font-size: 13px; color: var(--dark); }
+  .mockup-hours { font-size: 12px; color: var(--gray); }
+  .mockup-badge {
+    font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+  }
+  .badge-ok { background: #DCFCE7; color: #16A34A; }
+  .badge-wait { background: #FEF9C3; color: #A16207; }
+  .badge-new { background: var(--blue-light); color: var(--blue); }
+
+  .mockup-stat {
+    margin-top: 16px; padding: 14px;
+    background: var(--blue); border-radius: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .mockup-stat-label { color: rgba(255,255,255,0.7); font-size: 12px; }
+  .mockup-stat-value { color: var(--white); font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; }
+
+  /* Floating badge */
+  .floating-badge {
+    position: absolute; top: -16px; right: -16px;
+    background: var(--accent); color: var(--dark);
+    padding: 10px 16px; border-radius: 10px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px;
+    box-shadow: 0 4px 16px rgba(245,158,11,0.4);
+    animation: float 4s ease-in-out infinite;
+    animation-delay: 1s;
+  }
+
+  /* ── BANDE RÉASSURANCE ── */
+  .reassurance {
+    background: var(--dark); padding: 24px 5%;
+  }
+  .reassurance-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; gap: 40px; flex-wrap: wrap;
+    align-items: center; justify-content: center;
+  }
+  .reassurance-item {
+    display: flex; align-items: center; gap: 10px;
+    color: rgba(255,255,255,0.7); font-size: 14px; font-weight: 500;
+  }
+  .reassurance-item svg { color: var(--accent); flex-shrink: 0; }
+
+  /* ── SECTIONS COMMUNES ── */
+  section { padding: 90px 5%; }
+  .section-inner { max-width: 1200px; margin: 0 auto; }
+  .section-tag {
+    display: inline-block;
+    background: var(--blue-light); color: var(--blue);
+    font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; padding: 5px 14px; border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: clamp(28px, 3.5vw, 42px); font-weight: 800;
+    letter-spacing: -1px; line-height: 1.15;
+    margin-bottom: 16px; color: var(--dark);
+  }
+  .section-sub {
+    font-size: 17px; color: var(--gray);
+    line-height: 1.7; max-width: 560px; font-weight: 300;
+  }
+  .section-header { margin-bottom: 56px; }
+
+  /* ── FONCTIONNALITÉS ── */
+  .features { background: var(--white); }
+
+  .features-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+  }
+
+  .feature-card {
+    padding: 28px; border-radius: var(--radius-lg);
+    border: 1.5px solid var(--border);
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+    position: relative; overflow: hidden;
+  }
+  .feature-card:hover {
+    border-color: var(--blue);
+    box-shadow: 0 8px 30px rgba(27,79,216,0.1);
+    transform: translateY(-4px);
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--blue); opacity: 0; transition: opacity .2s;
+  }
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: var(--blue-light); display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 18px;
+  }
+  .feature-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; color: var(--dark); }
+  .feature-card p { font-size: 15px; color: var(--gray); line-height: 1.6; font-weight: 300; }
+
+  /* ── COMMENT ÇA MARCHE ── */
+  .how { background: var(--gray-light); }
+
+  .steps {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0; position: relative;
+  }
+
+  .step {
+    padding: 32px 28px; position: relative; text-align: center;
+  }
+
+  .step-num {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--blue); color: var(--white);
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px; position: relative; z-index: 1;
+    box-shadow: 0 4px 16px rgba(27,79,216,0.3);
+  }
+
+  .step h3 { font-size: 17px; font-weight: 700; margin-bottom: 10px; color: var(--dark); }
+  .step p { font-size: 14px; color: var(--gray); line-height: 1.6; font-weight: 300; }
+
+  .step-role {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 20px; margin-bottom: 12px;
+  }
+  .role-ouvrier { background: #DCFCE7; color: #16A34A; }
+  .role-chef { background: #FEF9C3; color: #A16207; }
+  .role-bureau { background: var(--blue-light); color: var(--blue); }
+
+  /* ── TÉMOIGNAGES ── */
+  .testimonials { background: var(--white); }
+  .testi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+  }
+  .testi-card {
+    padding: 28px; border-radius: var(--radius-lg);
+    background: var(--gray-light);
+    border: 1.5px solid var(--border);
+  }
+  .testi-stars { color: var(--accent); font-size: 16px; margin-bottom: 14px; }
+  .testi-text {
+    font-size: 15px; color: var(--dark); line-height: 1.7;
+    font-style: italic; margin-bottom: 20px; font-weight: 300;
+  }
+  .testi-author { display: flex; align-items: center; gap: 12px; }
+  .testi-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--blue); color: var(--white);
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .testi-name { font-weight: 600; font-size: 14px; color: var(--dark); }
+  .testi-role { font-size: 12px; color: var(--gray); }
+
+  /* ── TARIFS ── */
+  .pricing { background: var(--gray-light); }
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px; align-items: start;
+  }
+  .pricing-card {
+    background: var(--white); border-radius: var(--radius-lg);
+    border: 1.5px solid var(--border); padding: 32px;
+    position: relative; transition: transform .2s, box-shadow .2s;
+  }
+  .pricing-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(13,21,37,0.08); }
+  .pricing-card.popular {
+    border-color: var(--blue);
+    box-shadow: 0 8px 30px rgba(27,79,216,0.15);
+  }
+  .popular-tag {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    background: var(--blue); color: var(--white);
+    font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
+    padding: 4px 16px; border-radius: 20px; white-space: nowrap;
+  }
+  .pricing-name { font-size: 13px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .pricing-price {
+    font-family: 'Syne', sans-serif; font-size: 42px; font-weight: 800;
+    color: var(--dark); letter-spacing: -1px; margin-bottom: 4px;
+  }
+  .pricing-price span { font-size: 18px; font-weight: 400; color: var(--gray); }
+  .pricing-desc { font-size: 14px; color: var(--gray); margin-bottom: 24px; }
+  .pricing-features { list-style: none; margin-bottom: 28px; }
+  .pricing-features li {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 14px; color: var(--dark); padding: 8px 0;
+    border-bottom: 1px solid var(--border); font-weight: 400;
+  }
+  .pricing-features li:last-child { border-bottom: none; }
+  .pricing-features li::before { content: '✓'; color: #22C55E; font-weight: 700; flex-shrink: 0; }
+
+  .btn-plan {
+    display: block; text-align: center;
+    padding: 13px; border-radius: 10px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px;
+    text-decoration: none; transition: .2s;
+  }
+  .btn-plan-primary { background: var(--blue); color: var(--white); box-shadow: 0 4px 16px rgba(27,79,216,0.3); }
+  .btn-plan-primary:hover { background: var(--blue-dark); }
+  .btn-plan-outline { background: transparent; color: var(--blue); border: 1.5px solid var(--blue); }
+  .btn-plan-outline:hover { background: var(--blue-light); }
+
+  /* ── CTA FINAL ── */
+  .cta-section {
+    background: var(--blue); padding: 90px 5%;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .cta-section h2 {
+    font-size: clamp(28px, 4vw, 46px); font-weight: 800;
+    color: var(--white); letter-spacing: -1px; margin-bottom: 16px;
+  }
+  .cta-section p { font-size: 18px; color: rgba(255,255,255,0.7); margin-bottom: 36px; font-weight: 300; }
+  .btn-cta-white {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--white); color: var(--blue);
+    padding: 16px 32px; border-radius: 10px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px;
+    text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  .btn-cta-white:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+  .cta-note { margin-top: 16px; font-size: 14px; color: rgba(255,255,255,0.5); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--dark); padding: 48px 5% 32px;
+  }
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto;
+  }
+  .footer-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    flex-wrap: wrap; gap: 32px; margin-bottom: 40px;
+  }
+  .footer-logo { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--white); }
+  .footer-logo span { color: var(--accent); }
+  .footer-tagline { font-size: 14px; color: rgba(255,255,255,0.4); margin-top: 6px; }
+  .footer-links { display: flex; gap: 40px; flex-wrap: wrap; }
+  .footer-col h4 { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; color: var(--white); margin-bottom: 14px; letter-spacing: 0.5px; }
+  .footer-col a { display: block; font-size: 14px; color: rgba(255,255,255,0.45); text-decoration: none; margin-bottom: 8px; transition: color .2s; }
+  .footer-col a:hover { color: var(--white); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08); padding-top: 24px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .footer-copy { font-size: 13px; color: rgba(255,255,255,0.3); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+    .hero-visual { order: -1; }
+    .floating-badge { top: -10px; right: 10px; }
+    .steps { grid-template-columns: 1fr; }
+    .footer-top { flex-direction: column; }
+    .footer-links { gap: 24px; }
+  }
+
+  /* ── ANIMATIONS ENTRÉE ── */
+  .fade-up {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Kron<span>ik</span></div>
+  <ul class="nav-links">
+    <li><a href="#fonctionnalites">Fonctionnalités</a></li>
+    <li><a href="#comment">Comment ça marche</a></li>
+    <li><a href="#tarifs">Tarifs</a></li>
+    <li><a href="#essai" class="nav-cta">Essai gratuit →</a></li>
+  </ul>
+  <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-content fade-up">
+      <div class="badge">
+        <span class="badge-dot"></span>
+        Pensé pour le BTP &amp; le Nettoyage
+      </div>
+      <h1>Fini les feuilles d'heures <em>papier</em></h1>
+      <p>Kronik digitalise la gestion des heures de vos équipes terrain. Vos ouvriers saisissent leurs heures en 30 secondes depuis leur téléphone. Vous validez et exportez en un clic.</p>
+      <div class="hero-btns">
+        <a href="#essai" class="btn-primary">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          Essai gratuit 14 jours
+        </a>
+        <a href="#comment" class="btn-secondary">Voir comment ça marche</a>
+      </div>
+      <p class="hero-note">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+        Sans carte bancaire — Annulation à tout moment
+      </p>
+    </div>
+
+    <div class="hero-visual fade-up" style="animation-delay:.2s">
+      <div class="floating-badge">⚡ Validé en 1 clic</div>
+      <div class="mockup-card">
+        <div class="mockup-header">
+          <div class="mockup-header-dots"><span></span><span></span><span></span></div>
+          <span class="mockup-title">Kronik — Tableau de bord</span>
+        </div>
+        <div class="mockup-body">
+          <div style="font-size:12px;font-weight:600;color:#64748B;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Fiches de cette semaine</div>
+          <div class="mockup-row">
+            <div>
+              <div class="mockup-name">Marc Dubois</div>
+              <div class="mockup-hours">Lun–Ven · 42h · Chantier Lyon</div>
+            </div>
+            <span class="mockup-badge badge-ok">Validé</span>
+          </div>
+          <div class="mockup-row">
+            <div>
+              <div class="mockup-name">Karim Benali</div>
+              <div class="mockup-hours">Lun–Jeu · 38h · Chantier Grenoble</div>
+            </div>
+            <span class="mockup-badge badge-wait">En attente</span>
+          </div>
+          <div class="mockup-row">
+            <div>
+              <div class="mockup-name">Thomas Leroy</div>
+              <div class="mockup-hours">Aujourd'hui · 8h · Chantier Lyon</div>
+            </div>
+            <span class="mockup-badge badge-new">Nouveau</span>
+          </div>
+          <div class="mockup-stat">
+            <div>
+              <div class="mockup-stat-label">Heures cette semaine</div>
+              <div class="mockup-stat-value">346h</div>
+            </div>
+            <div style="text-align:right">
+              <div class="mockup-stat-label">Prêt pour la paie</div>
+              <div style="color:white;font-family:'Syne',sans-serif;font-weight:700;font-size:16px">Export →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RÉASSURANCE -->
+<div class="reassurance">
+  <div class="reassurance-inner">
+    <div class="reassurance-item">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      +500 entreprises utilisatrices
+    </div>
+    <div class="reassurance-item">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+      Note 4,8/5 sur Capterra
+    </div>
+    <div class="reassurance-item">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Données hébergées en France
+    </div>
+    <div class="reassurance-item">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.18 2 2 0 012.22 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.18 6.18l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+      Support 7j/7
+    </div>
+    <div class="reassurance-item">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      Fonctionne sur tous les appareils
+    </div>
+  </div>
+</div>
+
+<!-- FONCTIONNALITÉS -->
+<section class="features" id="fonctionnalites">
+  <div class="section-inner">
+    <div class="section-header fade-up">
+      <span class="section-tag">Fonctionnalités</span>
+      <h2 class="section-title">Tout ce dont vous avez besoin,<br/>rien de superflu</h2>
+      <p class="section-sub">Kronik est pensé pour les équipes terrain. Simple à utiliser, même sans formation.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-up">
+        <div class="feature-icon">📱</div>
+        <h3>Saisie mobile en 30 sec</h3>
+        <p>L'ouvrier ouvre le lien sur son téléphone, saisit ses heures et son chantier. Pas d'application à télécharger.</p>
+      </div>
+      <div class="feature-card fade-up" style="transition-delay:.1s">
+        <div class="feature-icon">✅</div>
+        <h3>Validation en un clic</h3>
+        <p>Le responsable voit toutes les fiches en attente et valide ou corrige depuis son téléphone ou ordinateur.</p>
+      </div>
+      <div class="feature-card fade-up" style="transition-delay:.2s">
+        <div class="feature-icon">📊</div>
+        <h3>Tableau de bord temps réel</h3>
+        <p>Vue globale de toutes les heures par employé, par chantier et par semaine. Toujours à jour.</p>
+      </div>
+      <div class="feature-card fade-up" style="transition-delay:.3s">
+        <div class="feature-icon">📤</div>
+        <h3>Export pour la paie</h3>
+        <p>Exportez toutes les heures en CSV ou Excel en un clic. Prêt pour votre comptable ou logiciel de paie.</p>
+      </div>
+      <div class="feature-card fade-up" style="transition-delay:.4s">
+        <div class="feature-icon">👥</div>
+        <h3>Gestion des équipes</h3>
+        <p>Ajoutez vos employés facilement. Chacun reçoit automatiquement un accès par SMS ou email.</p>
+      </div>
+      <div class="feature-card fade-up" style="transition-delay:.5s">
+        <div class="feature-icon">🔒</div>
+        <h3>Accès sécurisés par rôle</h3>
+        <p>Ouvrier, responsable, gérant — chacun voit uniquement ce dont il a besoin. Rien de plus.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMENT ÇA MARCHE -->
+<section class="how" id="comment">
+  <div class="section-inner">
+    <div class="section-header fade-up">
+      <span class="section-tag">Comment ça marche</span>
+      <h2 class="section-title">Opérationnel en moins<br/>de 5 minutes</h2>
+      <p class="section-sub">Pas de formation, pas de manuel. Vos équipes sont prêtes en quelques minutes.</p>
+    </div>
+    <div class="steps">
+      <div class="step fade-up">
+        <div class="step-num">1</div>
+        <span class="step-role role-bureau">Gérant</span>
+        <h3>Vous créez votre compte</h3>
+        <p>Inscrivez-vous en 2 minutes. Ajoutez votre entreprise et vos chantiers.</p>
+      </div>
+      <div class="step fade-up" style="transition-delay:.1s">
+        <div class="step-num">2</div>
+        <span class="step-role role-bureau">Gérant</span>
+        <h3>Vous invitez vos équipes</h3>
+        <p>Ajoutez vos employés. Chacun reçoit un SMS avec son lien d'accès personnel.</p>
+      </div>
+      <div class="step fade-up" style="transition-delay:.2s">
+        <div class="step-num">3</div>
+        <span class="step-role role-ouvrier">Ouvrier</span>
+        <h3>L'ouvrier saisit ses heures</h3>
+        <p>Il clique sur son lien, renseigne ses heures et son chantier en 30 secondes.</p>
+      </div>
+      <div class="step fade-up" style="transition-delay:.3s">
+        <div class="step-num">4</div>
+        <span class="step-role role-chef">Responsable</span>
+        <h3>Le responsable valide</h3>
+        <p>Il voit toutes les fiches de son équipe et valide en un clic depuis son téléphone.</p>
+      </div>
+      <div class="step fade-up" style="transition-delay:.4s">
+        <div class="step-num">5</div>
+        <span class="step-role role-bureau">Bureau</span>
+        <h3>Vous exportez pour la paie</h3>
+        <p>Téléchargez le récapitulatif complet. Prêt pour votre logiciel de paie.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TÉMOIGNAGES -->
+<section class="testimonials">
+  <div class="section-inner">
+    <div class="section-header fade-up">
+      <span class="section-tag">Témoignages</span>
+      <h2 class="section-title">Ils ont dit adieu<br/>aux feuilles papier</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card fade-up">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"On a économisé plus de 4 heures par semaine dès le premier mois. Mes ouvriers n'ont eu besoin d'aucune formation, c'est vraiment simple."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">MD</div>
+          <div>
+            <div class="testi-name">Marc Dubois</div>
+            <div class="testi-role">Gérant — Entreprise maçonnerie, Lyon</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card fade-up" style="transition-delay:.1s">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Fini les fiches perdues ou illisibles. Tout est dans Kronik, je valide depuis mon téléphone en deux minutes le vendredi soir."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">SL</div>
+          <div>
+            <div class="testi-name">Sophie Laurent</div>
+            <div class="testi-role">Dirigeante — Société de nettoyage, Paris</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card fade-up" style="transition-delay:.2s">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Mon comptable adore. Il reçoit le fichier Excel chaque mois sans que j'aie rien à faire. Le retour sur investissement est immédiat."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">PB</div>
+          <div>
+            <div class="testi-name">Pierre Bernard</div>
+            <div class="testi-role">Patron — Électricité générale, Bordeaux</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TARIFS -->
+<section class="pricing" id="tarifs">
+  <div class="section-inner">
+    <div class="section-header fade-up" style="text-align:center;max-width:100%">
+      <span class="section-tag">Tarifs</span>
+      <h2 class="section-title">Simple et transparent</h2>
+      <p class="section-sub" style="margin:0 auto">Prix fixe par entreprise — pas de surprise quand vous embauchez.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card fade-up">
+        <div class="pricing-name">Starter</div>
+        <div class="pricing-price">49€<span>/mois</span></div>
+        <div class="pricing-desc">Jusqu'à 10 employés</div>
+        <ul class="pricing-features">
+          <li>Saisie heures sur mobile</li>
+          <li>Validation responsable</li>
+          <li>Export CSV / Excel</li>
+          <li>Tableau de bord basique</li>
+          <li>Support par email</li>
+        </ul>
+        <a href="#essai" class="btn-plan btn-plan-outline">Commencer l'essai</a>
+      </div>
+      <div class="pricing-card popular fade-up" style="transition-delay:.1s">
+        <div class="popular-tag">⭐ Le plus populaire</div>
+        <div class="pricing-name">Pro</div>
+        <div class="pricing-price">89€<span>/mois</span></div>
+        <div class="pricing-desc">Jusqu'à 30 employés</div>
+        <ul class="pricing-features">
+          <li>Tout le plan Starter</li>
+          <li>Gestion multi-chantiers</li>
+          <li>Notifications automatiques</li>
+          <li>Tableau de bord avancé</li>
+          <li>Support prioritaire</li>
+        </ul>
+        <a href="#essai" class="btn-plan btn-plan-primary">Commencer l'essai</a>
+      </div>
+      <div class="pricing-card fade-up" style="transition-delay:.2s">
+        <div class="pricing-name">Business</div>
+        <div class="pricing-price">149€<span>/mois</span></div>
+        <div class="pricing-desc">Employés illimités</div>
+        <ul class="pricing-features">
+          <li>Tout le plan Pro</li>
+          <li>Employés illimités</li>
+          <li>Export paie automatique</li>
+          <li>Rapports personnalisés</li>
+          <li>Support 7j/7 téléphone</li>
+        </ul>
+        <a href="#essai" class="btn-plan btn-plan-outline">Commencer l'essai</a>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:24px;font-size:14px;color:var(--gray)">
+      Tous les plans incluent 14 jours d'essai gratuit — Sans carte bancaire — Annulation à tout moment
+    </p>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-section" id="essai">
+  <div style="position:relative;z-index:1;max-width:640px;margin:0 auto">
+    <h2>Prêt à gagner 4h par semaine ?</h2>
+    <p>Rejoignez +500 entreprises du BTP et du nettoyage qui ont digitalisé leurs feuilles d'heures avec Kronik.</p>
+    <a href="#" class="btn-cta-white">
+      Démarrer l'essai gratuit →
+    </a>
+    <p class="cta-note">14 jours gratuits · Sans carte bancaire · Opérationnel en 5 minutes</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-logo">Kron<span>ik</span></div>
+        <div class="footer-tagline">La gestion des heures terrain,<br/>enfin simple.</div>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Produit</h4>
+          <a href="#fonctionnalites">Fonctionnalités</a>
+          <a href="#tarifs">Tarifs</a>
+          <a href="#comment">Comment ça marche</a>
+        </div>
+        <div class="footer-col">
+          <h4>Secteurs</h4>
+          <a href="#">BTP & Bâtiment</a>
+          <a href="#">Nettoyage</a>
+          <a href="#">Maintenance</a>
+        </div>
+        <div class="footer-col">
+          <h4>Légal</h4>
+          <a href="#">Mentions légales</a>
+          <a href="#">Confidentialité</a>
+          <a href="#">CGU</a>
+          <a href="#">Contact</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 Kronik — Tous droits réservés</div>
+      <div class="footer-copy">🇫🇷 Fait en France — Données hébergées en France</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // Mobile menu
+  function toggleMenu() {
+    const nav = document.querySelector('.nav-links');
+    nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+    nav.style.flexDirection = 'column';
+    nav.style.position = 'absolute';
+    nav.style.top = '68px';
+    nav.style.left = '0'; nav.style.right = '0';
+    nav.style.background = 'white';
+    nav.style.padding = '20px';
+    nav.style.borderBottom = '1px solid #E2E8F0';
+    nav.style.gap = '16px';
+  }
+</script>
+</body>
+</html>

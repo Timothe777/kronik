@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kronik — Connexion</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --blue: #1B4FD8;
+    --blue-dark: #1340B8;
+    --blue-light: #EEF3FF;
+    --accent: #F59E0B;
+    --dark: #0D1525;
+    --gray: #64748B;
+    --gray-light: #F1F5F9;
+    --white: #FFFFFF;
+    --border: #E2E8F0;
+    --error: #EF4444;
+    --success: #22C55E;
+    --radius: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: linear-gradient(135deg, #F8FAFF 0%, #EEF3FF 100%);
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    position: relative; overflow: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; top: -150px; right: -150px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(27,79,216,0.08) 0%, transparent 70%);
+    border-radius: 50%; pointer-events: none;
+  }
+  body::after {
+    content: '';
+    position: fixed; bottom: -100px; left: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(245,158,11,0.06) 0%, transparent 70%);
+    border-radius: 50%; pointer-events: none;
+  }
+
+  .login-wrapper {
+    display: grid; grid-template-columns: 1fr 1fr;
+    max-width: 900px; width: 100%;
+    background: var(--white);
+    border-radius: 24px;
+    box-shadow: 0 24px 80px rgba(13,21,37,0.12), 0 4px 20px rgba(13,21,37,0.06);
+    overflow: hidden;
+    position: relative; z-index: 1;
+    animation: slideUp .5s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* PANNEAU GAUCHE */
+  .login-left {
+    background: var(--blue);
+    padding: 48px 40px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+
+  .login-left::before {
+    content: '';
+    position: absolute; top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  .login-left::after {
+    content: '';
+    position: absolute; bottom: -60px; left: -60px;
+    width: 250px; height: 250px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+
+  .left-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px; font-weight: 800;
+    color: var(--white); position: relative; z-index: 1;
+  }
+  .left-logo span { color: var(--accent); }
+
+  .left-content { position: relative; z-index: 1; }
+
+  .left-content h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px; font-weight: 800;
+    color: var(--white); line-height: 1.2;
+    margin-bottom: 16px; letter-spacing: -0.5px;
+  }
+
+  .left-content p {
+    font-size: 15px; color: rgba(255,255,255,0.65);
+    line-height: 1.7; font-weight: 300; margin-bottom: 32px;
+  }
+
+  .roles-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .role-item {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.08);
+    padding: 12px 16px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .role-emoji { font-size: 20px; }
+  .role-info {}
+  .role-title { font-size: 13px; font-weight: 600; color: var(--white); }
+  .role-desc { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  .left-footer {
+    font-size: 13px; color: rgba(255,255,255,0.35);
+    position: relative; z-index: 1;
+  }
+
+  /* PANNEAU DROIT */
+  .login-right {
+    padding: 48px 40px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+
+  .login-right h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px; font-weight: 800;
+    color: var(--dark); letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .login-right .subtitle {
+    font-size: 15px; color: var(--gray);
+    margin-bottom: 36px; font-weight: 300;
+  }
+
+  .form-group { margin-bottom: 20px; }
+
+  label {
+    display: block; font-size: 13px; font-weight: 600;
+    color: var(--dark); margin-bottom: 8px;
+  }
+
+  .input-wrap { position: relative; }
+
+  .input-wrap svg {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--gray); pointer-events: none;
+  }
+
+  input[type="email"], input[type="password"] {
+    width: 100%; padding: 13px 14px 13px 42px;
+    border: 1.5px solid var(--border); border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--dark);
+    background: var(--white);
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+  }
+  input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(27,79,216,0.1);
+  }
+  input.error { border-color: var(--error); }
+  input.error:focus { box-shadow: 0 0 0 3px rgba(239,68,68,0.1); }
+
+  .password-toggle {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    color: var(--gray); padding: 4px;
+    transition: color .2s;
+  }
+  .password-toggle:hover { color: var(--blue); }
+
+  .form-options {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .checkbox-wrap {
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+  }
+  .checkbox-wrap input[type="checkbox"] {
+    width: 16px; height: 16px; padding: 0;
+    accent-color: var(--blue); cursor: pointer;
+  }
+  .checkbox-wrap span { font-size: 13px; color: var(--gray); }
+
+  .forgot-link {
+    font-size: 13px; color: var(--blue); text-decoration: none; font-weight: 500;
+    transition: color .2s;
+  }
+  .forgot-link:hover { color: var(--blue-dark); text-decoration: underline; }
+
+  .btn-login {
+    width: 100%; padding: 14px;
+    background: var(--blue); color: var(--white);
+    border: none; border-radius: var(--radius);
+    font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: background .2s, transform .15s, box-shadow .2s;
+    box-shadow: 0 4px 16px rgba(27,79,216,0.3);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-login:hover { background: var(--blue-dark); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(27,79,216,0.4); }
+  .btn-login:active { transform: translateY(0); }
+  .btn-login:disabled { background: var(--gray); box-shadow: none; cursor: not-allowed; transform: none; }
+
+  .btn-login .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white; border-radius: 50%;
+    animation: spin .7s linear infinite; display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-msg {
+    display: none; align-items: center; gap: 8px;
+    background: #FEF2F2; border: 1px solid #FECACA;
+    color: var(--error); font-size: 13px; font-weight: 500;
+    padding: 12px 14px; border-radius: 8px; margin-bottom: 16px;
+  }
+  .error-msg.show { display: flex; }
+
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 24px 0; color: var(--gray); font-size: 13px;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  .back-link {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 14px; color: var(--gray); text-decoration: none;
+    transition: color .2s;
+  }
+  .back-link:hover { color: var(--blue); }
+
+  /* Demo buttons */
+  .demo-section {
+    margin-top: 8px;
+  }
+  .demo-title {
+    font-size: 12px; font-weight: 600; color: var(--gray);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 10px; text-align: center;
+  }
+  .demo-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .demo-btn {
+    flex: 1; min-width: 80px;
+    padding: 9px 10px; border-radius: 8px;
+    border: 1.5px solid var(--border); background: var(--gray-light);
+    font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+    color: var(--dark); cursor: pointer;
+    transition: border-color .2s, background .2s;
+    text-align: center;
+  }
+  .demo-btn:hover { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .login-wrapper { grid-template-columns: 1fr; }
+    .login-left { display: none; }
+    .login-right { padding: 36px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="login-wrapper">
+
+  <!-- PANNEAU GAUCHE -->
+  <div class="login-left">
+    <div class="left-logo">Kron<span>ik</span></div>
+
+    <div class="left-content">
+      <h2>Bienvenue sur votre espace de travail</h2>
+      <p>Connectez-vous pour accéder à votre espace selon votre rôle.</p>
+      <ul class="roles-list">
+        <li class="role-item">
+          <span class="role-emoji">👷</span>
+          <div class="role-info">
+            <div class="role-title">Ouvrier</div>
+            <div class="role-desc">Saisir mes heures de travail</div>
+          </div>
+        </li>
+        <li class="role-item">
+          <span class="role-emoji">👨‍💼</span>
+          <div class="role-info">
+            <div class="role-title">Responsable</div>
+            <div class="role-desc">Vérifier et valider les fiches</div>
+          </div>
+        </li>
+        <li class="role-item">
+          <span class="role-emoji">🏢</span>
+          <div class="role-info">
+            <div class="role-title">Gérant</div>
+            <div class="role-desc">Gérer l'équipe et exporter</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="left-footer">© 2026 Kronik — Données hébergées en France 🇫🇷</div>
+  </div>
+
+  <!-- PANNEAU DROIT -->
+  <div class="login-right">
+    <h1>Connexion</h1>
+    <p class="subtitle">Entrez vos identifiants pour accéder à votre espace.</p>
+
+    <div class="error-msg" id="errorMsg">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span id="errorText">Email ou mot de passe incorrect.</span>
+    </div>
+
+    <div class="form-group">
+      <label for="email">Adresse email</label>
+      <div class="input-wrap">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <input type="email" id="email" placeholder="votre@email.com" autocomplete="email"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Mot de passe</label>
+      <div class="input-wrap">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="current-password"/>
+        <button class="password-toggle" onclick="togglePassword()" type="button" aria-label="Afficher le mot de passe">
+          <svg id="eyeIcon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-options">
+      <label class="checkbox-wrap">
+        <input type="checkbox" id="remember"/>
+        <span>Se souvenir de moi</span>
+      </label>
+      <a href="#" class="forgot-link">Mot de passe oublié ?</a>
+    </div>
+
+    <button class="btn-login" id="loginBtn" onclick="handleLogin()">
+      <div class="spinner" id="spinner"></div>
+      <span id="btnText">Se connecter</span>
+    </button>
+
+    <div class="divider">ou tester une démo</div>
+
+    <div class="demo-section">
+      <div class="demo-title">Accès démo rapide</div>
+      <div class="demo-btns">
+        <button class="demo-btn" onclick="fillDemo('ouvrier')">👷 Ouvrier</button>
+        <button class="demo-btn" onclick="fillDemo('responsable')">👨‍💼 Responsable</button>
+        <button class="demo-btn" onclick="fillDemo('gerant')">🏢 Gérant</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <a href="kronik.html" class="back-link">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Retour au site
+    </a>
+  </div>
+</div>
+
+<script>
+  // Comptes démo
+  const demoAccounts = {
+    ouvrier: { email: 'ouvrier@demo.kr', password: 'demo1234', redirect: 'kronik-ouvrier.html' },
+    responsable: { email: 'responsable@demo.kr', password: 'demo1234', redirect: 'kronik-responsable.html' },
+    gerant: { email: 'gerant@demo.kr', password: 'demo1234', redirect: 'kronik-gerant.html' },
+  };
+
+  function fillDemo(role) {
+    const acc = demoAccounts[role];
+    document.getElementById('email').value = acc.email;
+    document.getElementById('password').value = acc.password;
+    document.getElementById('email').classList.remove('error');
+    document.getElementById('password').classList.remove('error');
+    document.getElementById('errorMsg').classList.remove('show');
+  }
+
+  function togglePassword() {
+    const input = document.getElementById('password');
+    const icon = document.getElementById('eyeIcon');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    } else {
+      input.type = 'password';
+      icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    }
+  }
+
+  function handleLogin() {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const btn = document.getElementById('loginBtn');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btnText');
+    const errorMsg = document.getElementById('errorMsg');
+    const errorText = document.getElementById('errorText');
+
+    // Reset
+    document.getElementById('email').classList.remove('error');
+    document.getElementById('password').classList.remove('error');
+    errorMsg.classList.remove('show');
+
+    // Validation
+    if (!email) {
+      document.getElementById('email').classList.add('error');
+      errorText.textContent = 'Veuillez entrer votre adresse email.';
+      errorMsg.classList.add('show'); return;
+    }
+    if (!password) {
+      document.getElementById('password').classList.add('error');
+      errorText.textContent = 'Veuillez entrer votre mot de passe.';
+      errorMsg.classList.add('show'); return;
+    }
+
+    // Loading
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    btnText.textContent = 'Connexion...';
+
+    setTimeout(() => {
+      // Vérification comptes démo
+      let found = false;
+      for (const [role, acc] of Object.entries(demoAccounts)) {
+        if (email === acc.email && password === acc.password) {
+          btnText.textContent = 'Connecté ✓';
+          setTimeout(() => { window.location.href = acc.redirect; }, 600);
+          found = true; break;
+        }
+      }
+      if (!found) {
+        btn.disabled = false;
+        spinner.style.display = 'none';
+        btnText.textContent = 'Se connecter';
+        document.getElementById('email').classList.add('error');
+        document.getElementById('password').classList.add('error');
+        errorText.textContent = 'Email ou mot de passe incorrect.';
+        errorMsg.classList.add('show');
+      }
+    }, 1200);
+  }
+
+  // Connexion avec Entrée
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleLogin();
+  });
+</script>
+</body>
+</html>
